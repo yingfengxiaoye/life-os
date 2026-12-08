@@ -1,0 +1,13 @@
+{
+  "name": "life-os",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node server/index.mjs",
+    "demo": "node server/index.mjs --demo",
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": { "saxes": "6.0.0" }
+}

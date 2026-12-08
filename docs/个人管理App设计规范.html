@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>个人管理 App 设计规范</title><style>
+:root {
+  color-scheme: light;
+  --paper:#f4f6f2; --panel:#fff; --ink:#182820; --muted:#52665b; --line:#dce5dd;
+  --side:#142921; --side-text:#dbe8df; --green:#286146; --green-strong:#1f4a36;
+  --green-soft:#e8f2e9; --blue:#315779; --blue-soft:#eaf1fb;
+  --amber:#875917; --amber-soft:#fbf0dd; --red:#a04736; --red-soft:#f9ebe5;
+  --violet:#605481; --violet-soft:#f0ebf8; --radius:16px;
+  --shadow:0 14px 32px rgba(32,54,40,.055);
+  font:16px/1.5 "Microsoft YaHei UI","Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;min-width:300px;background:var(--paper);color:var(--ink)}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{cursor:default;opacity:.58}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid #4b8967;outline-offset:3px}
+button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}
+a{color:var(--green-strong)}
+h1,h2,h3,h4,p{margin:0}
+h1{font-size:1.84rem;line-height:1.2;letter-spacing:-.035em}
+h2{font-size:1.16rem;line-height:1.35;letter-spacing:-.02em}
+h3{font-size:1rem;line-height:1.38}
+small,.secondary{font-size:.84rem;color:var(--muted)}
+.muted{color:var(--muted)}
+.subtext{font-size:.9rem;color:var(--muted)}
+.strong{font-weight:700}.mono{font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+.shell{display:grid;grid-template-columns:222px minmax(0,1fr);min-height:100vh}
+.sidebar{position:sticky;top:0;height:100vh;height:100dvh;padding:28px 15px 18px;display:flex;flex-direction:column;background:var(--side);color:var(--side-text)}
+.brand{padding:4px 10px 25px;display:flex;align-items:center;gap:11px}
+.brand-mark{width:34px;height:34px;border:1px solid #66a282;border-radius:10px;background:#264839;position:relative;flex:0 0 auto}
+.brand-mark::before,.brand-mark::after{content:"";position:absolute;border:2px solid #b9e6c4;border-top:0;border-right:0;transform:rotate(-45deg);width:9px;height:9px;top:11px;left:9px}
+.brand-mark::after{left:15px;opacity:.55}
+.brand strong{display:block;color:#f3fbf6;font-size:1.01rem;line-height:1.22}
+.brand small{display:block;color:#a8c2b0;font-size:.77rem;margin-top:4px}
+.nav{display:grid;gap:4px}
+.nav-btn,.side-button{border:0;background:transparent;border-radius:9px;text-align:left;color:inherit;padding:12px 13px;display:flex;gap:11px;align-items:center;width:100%;font-size:.92rem;font-weight:550}
+.nav-btn:hover,.side-button:hover{background:#203b2f;color:#fff}
+.nav-btn[aria-current=page]{background:#315944;color:#fff;font-weight:720;box-shadow:inset 3px 0 0 #a5d9a9}
+.nav-symbol{font:700 1.13rem/1 "Segoe UI Symbol",sans-serif;width:19px;text-align:center;color:#aad0b5}
+.sidebar-bottom{margin-top:auto;padding-top:16px;border-top:1px solid #365246}
+.side-button{font-size:.87rem}
+.side-caption{padding:7px 13px 3px;color:#a8c2b0;font-size:.76rem}
+.workspace{min-width:0;max-width:1550px;width:100%;margin:0 auto;padding:26px 34px 34px}
+.topbar{display:flex;gap:14px;align-items:center;justify-content:space-between;margin:0 0 22px}
+.topbar-main{display:grid;gap:6px}
+.topbar-actions,.actions,.tabs,.toolbar,.row-actions,.badges{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.topbar-actions{justify-content:flex-end}
+.date-chip{border:1px solid var(--line);border-radius:999px;padding:7px 11px;background:#fff;color:var(--muted);font-size:.83rem;white-space:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);border-radius:9px;background:white;font-size:.88rem;font-weight:670;padding:8px 12px;min-height:40px;text-align:center;text-decoration:none;transition:background .12s,border-color .12s}
+.btn:hover{background:#f0f5f0;border-color:#c9d8ca}
+.btn-primary{background:var(--green-strong);border-color:var(--green-strong);color:#fff}
+.btn-primary:hover{background:#317252;border-color:#317252}
+.btn-plain{border-color:transparent;background:transparent;color:var(--green-strong);padding-inline:8px}
+.btn-small{min-height:32px;padding:5px 8px;font-size:.82rem}
+.btn-danger{color:var(--red)}
+.icon-button{padding:4px;width:40px;font:700 1.11rem/1 "Segoe UI Symbol",sans-serif}
+.pill{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:4px 8px;font-size:.78rem;font-weight:650;line-height:1.35;white-space:nowrap;background:#eef2ef;color:#43594b}
+.pill.green{background:var(--green-soft);color:#245839}.pill.blue{background:var(--blue-soft);color:#315779}
+.pill.orange{background:var(--amber-soft);color:#7a5011}.pill.red{background:var(--red-soft);color:#8e382c}
+.pill.violet{background:var(--violet-soft);color:#534572}
+.dot{height:7px;width:7px;border-radius:50%;background:currentColor;flex:0 0 7px}
+.hero{background:#e4efe4;border:1px solid #d2e2d5;border-radius:var(--radius);padding:21px 24px;display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,235px);gap:18px;align-items:center;margin-bottom:18px}
+.hero h2{font-size:1.55rem;margin-bottom:6px}
+.hero p{color:#385548;font-size:.92rem;max-width:62ch}
+.hero-next{border-left:1px solid #bcd4c1;padding:4px 0 4px 18px;display:grid;gap:3px}
+.hero-next small{color:#3c6550}
+.hero-next b{font-size:1.27rem}
+.hero-next button{justify-self:start;margin-left:-8px}
+.layout{display:grid;grid-template-columns:minmax(0,1.48fr) minmax(286px,1fr);gap:18px;align-items:start}
+.layout-calendar{grid-template-columns:minmax(0,2.12fr) minmax(240px,1fr)}
+.layout-even{grid-template-columns:repeat(2,minmax(0,1fr))}
+.layout-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.stack{display:grid;gap:16px;min-width:0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);min-width:0}
+.panel-top{padding:16px 18px 12px;display:flex;gap:12px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+.panel-top p{margin:5px 0 0}
+.panel-body{padding:0 18px 16px}
+.panel-pad{padding:16px 18px}
+.panel-pad>h2,.panel-pad>h3{margin-bottom:7px}
+.panel-pad+p{margin-top:8px}
+.section-gap{margin-top:16px}
+.tabs{gap:5px}
+.tab{border:1px solid transparent;background:transparent;border-radius:8px;padding:6px 10px;min-height:36px;color:var(--muted);font-weight:650;font-size:.88rem;white-space:nowrap}
+.tab:hover{background:#eef3ee}
+.tab[aria-pressed=true]{background:var(--green-soft);border-color:#d2e6d6;color:var(--green-strong)}
+.weekstrip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin-bottom:16px;gap:7px;padding:8px}
+.weekday{background:transparent;border:1px solid transparent;border-radius:9px;min-width:0;min-height:54px;display:grid;place-items:center;align-content:center;gap:1px;color:var(--muted);font-size:.78rem;white-space:nowrap}
+.weekday b{font-size:1.05rem;color:var(--ink);line-height:1.2}
+.weekday:hover{background:#eff5ef}
+.weekday.is-today{background:var(--green-soft);color:var(--green-strong);border-color:#d0e1d0}
+.weekday.is-today b{color:var(--green-strong)}
+.weekday em{font-style:normal;font-size:.7rem;color:var(--green-strong)}
+.task-list,.timeline,.plain-list,.navlist{list-style:none;padding:0;margin:0}
+.task{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:11px;align-items:center;padding:12px 0;border-top:1px solid #edf1ee}
+.task:first-child,.timeline-item:first-child,.plain-list li:first-child{border-top:0}
+.task-title{border:0;background:none;padding:0;text-align:left;max-width:100%;white-space:normal;overflow-wrap:anywhere;font-weight:670;color:var(--ink);font-size:.95rem}
+.task-title:hover{text-decoration:underline;text-underline-offset:3px}
+.task.is-done .task-title{text-decoration:line-through;color:#547063}
+.task-meta{margin-top:3px;font-size:.79rem;color:var(--muted);overflow-wrap:anywhere}
+.check{width:20px;height:20px;border:1.5px solid #a8bcad;border-radius:6px;background:white;display:grid;place-items:center;padding:0;color:transparent;font-size:.81rem}
+.check:hover{border-color:var(--green)}
+.check[aria-pressed=true]{background:#e3f2e5;border-color:#78aa86;color:#26533a}
+.timeline-item{display:grid;grid-template-columns:62px minmax(0,1fr);gap:12px;border-top:1px solid #edf1ee;padding:11px 0;align-items:start}
+.timeline-date{margin-top:1px;border-radius:9px;padding:6px 5px;background:#edf4ed;text-align:center;white-space:nowrap;font-size:.82rem;color:var(--green-strong);font-weight:730}
+.timeline-item .subtext{margin-top:3px}
+.plain-list li{border-top:1px solid #edf1ee;padding:10px 0}
+.plain-list .task-title{margin-right:4px}
+.cardline{display:flex;justify-content:space-between;gap:10px;align-items:start}
+.cardline>div{min-width:0}
+.empty{padding:21px 8px;text-align:center;color:var(--muted);font-size:.91rem;line-height:1.6;border:1px dashed #dbe5da;border-radius:10px;margin:4px 0}
+.info{padding:8px 11px;border:1px solid #dee9de;border-radius:9px;background:#f4f8f4;color:#496653;font-size:.83rem;margin:5px 0 9px}
+.notice{color:#7b5322;background:#fbf4e8;border-color:#efdfc1}
+.backlink-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.preview-text{margin:7px 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.92rem;color:#34483d;line-height:1.63}
+.clamp{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.list-card{border:1px solid var(--line);border-radius:11px;padding:12px;margin:8px 0;background:#fdfefd}
+.list-card p+p{margin-top:5px}
+.split-title{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px}
+.calendar-toolbar{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:13px}
+.calendar-toolbar h2{font-size:1.24rem}
+.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.cal-heading{color:var(--muted);font-size:.82rem;font-weight:670;padding:7px 4px;text-align:center;background:#f4f7f3;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.cal-cell{min-height:89px;min-width:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:4px;overflow:hidden;background:#fff}
+.cal-cell.is-outside{background:#f8faf8;color:#617469}
+.cal-cell.is-selected{background:#f4faf4;box-shadow:inset 0 0 0 1px #9dbc9f}
+.cal-cell.drop-target{background:#dbeedf}
+.cal-day{padding:1px 3px;border:0;background:transparent;display:block;border-radius:5px;font-size:.85rem;font-weight:650;min-width:22px;min-height:24px;text-align:left}
+.cal-day:hover{background:#eaf2eb}
+.cal-day.is-today{background:var(--green-strong);color:white;text-align:center}
+.cal-chip{border:0;border-radius:5px;display:block;margin:3px 0 0;padding:3px 4px;width:100%;background:var(--green-soft);color:#205339;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.73rem;line-height:1.24}
+.cal-chip.deadline{background:var(--blue-soft);color:var(--blue)}
+.cal-chip.review{background:var(--violet-soft);color:var(--violet)}
+.cal-chip[draggable=true]{cursor:grab}.cal-chip.is-finished{text-decoration:line-through;opacity:.68}
+.cal-legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:11px}
+.cal-count{display:block;font-size:.67rem;color:var(--muted)}
+.years-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.year-month{border:1px solid var(--line);background:#fbfdfb;border-radius:9px;display:grid;gap:5px;min-height:82px;padding:10px;text-align:left}
+.year-month:hover{border-color:#80a68b}
+.detail-item{border-left:3px solid #8bbd97;background:#f6f9f5;padding:9px 10px;margin:8px 0;border-radius:0 8px 8px 0}
+.detail-item.deadline{border-color:#9ab1cf;background:#f4f7fc}
+.detail-item.review{border-color:#baa5d6;background:#f7f4fb}
+.select-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.choice{border:1px solid var(--line);background:white;border-radius:11px;width:100%;padding:13px;text-align:left;display:grid;gap:6px;min-width:0}
+.choice:hover{border-color:#a1bba4}
+.choice[aria-pressed=true]{background:#f2f8f1;border-color:#96bc9e}
+.choice h3{overflow-wrap:anywhere}
+.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.metric{border-radius:10px;padding:9px 12px;background:#f2f7f2;min-width:0}
+.metric span{display:block;color:#456050;font-size:.83rem}
+.metric b{display:block;font-size:1.36rem;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.compare-form{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:10px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;text-align:left}
+th,td{padding:8px;border-top:1px solid var(--line);font-size:.86rem}
+th{background:#f1f6ef;font-size:.8rem;white-space:nowrap}
+td{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.neg{color:var(--red)}.pos{color:var(--green-strong)}
+.milestone{border-left:3px solid #9db9cf;padding:9px 12px;margin:8px 0 12px;background:#f7f9fc;border-radius:0 8px 8px 0}
+.milestone p{margin:5px 0}
+.progress{height:7px;background:#e6ece7;border-radius:999px;overflow:hidden}
+.progress span{height:100%;display:block;background:#65a777;border-radius:999px}
+.filter-row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.filter-row input{flex:1 1 145px;min-width:100px}
+.filter-row select{flex:0 1 auto}
+label{font-size:.87rem;font-weight:670;display:grid;gap:5px;min-width:0}
+input:not([type=checkbox]),select,textarea{max-width:100%;width:100%;min-width:0;min-height:40px;padding:8px 10px;border:1px solid #cbd9ce;border-radius:8px;background:white;font-size:.91rem}
+textarea{min-height:88px;resize:vertical;line-height:1.55}
+dialog{border:1px solid #d1ded3;border-radius:17px;width:min(540px,calc(100vw - 26px));max-height:90vh;max-height:90dvh;padding:0;box-shadow:0 16px 75px #14292133;color:var(--ink);overflow:auto}
+dialog::backdrop{background:#152b22a0}
+.modal-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:17px 18px 11px;border-bottom:1px solid var(--line);position:sticky;top:0;background:white;z-index:1}
+.modal-head h2{font-size:1.22rem}
+.modal-head p{margin-top:4px}
+.modal-body{padding:15px 18px 18px}
+.fields{display:grid;gap:11px}
+.fields-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;padding-top:11px}
+.error{color:#a03728;font-size:.9rem;min-height:1.3em}
+.toast{position:fixed;z-index:20;bottom:22px;right:24px;background:#1e4935;color:white;border-radius:10px;padding:9px 13px;max-width:min(430px,calc(100% - 48px));box-shadow:0 7px 35px #18282038;font-size:.9rem}
+@media(max-width:1150px){.shell{grid-template-columns:187px minmax(0,1fr)}.workspace{padding:23px 23px 30px}.layout{gap:13px}.cal-cell{min-height:77px}.layout-calendar{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:850px){.shell{display:block}.sidebar{position:static;height:auto;display:block;padding:10px 13px 8px}.brand{padding:0 4px 7px}.brand-mark{width:31px;height:31px}.brand small{display:inline;margin-left:8px}.brand strong{display:inline}.nav{display:flex;overflow-x:auto;gap:3px;padding-bottom:1px}.nav-btn{white-space:nowrap;min-height:40px;width:auto;padding:7px 11px;font-size:.85rem}.nav-symbol{display:none}.sidebar-bottom{display:none}.workspace{padding:16px 16px 24px}.topbar{margin-bottom:14px}.layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.layout-calendar{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:610px){h1{font-size:1.48rem}.layout,.layout-even,.layout-3{grid-template-columns:minmax(0,1fr)}.topbar{align-items:flex-start}.topbar-actions{gap:4px}.date-chip{display:none}.hero{grid-template-columns:minmax(0,1fr);padding:14px;gap:8px}.hero h2{font-size:1.26rem}.hero-next{border-left:0;border-top:1px solid #bed5c1;padding:8px 0 0;grid-template-columns:auto 1fr;align-items:center;column-gap:12px}.hero-next small{grid-column:1}.hero-next b{font-size:1.06rem;grid-column:1;white-space:nowrap}.hero-next button{grid-column:2;grid-row:1/3;justify-self:start;margin:0}.weekstrip{gap:3px;padding:5px;margin-bottom:13px}.weekday{min-height:48px}.panel-top{padding:13px 12px 8px}.panel-body,.panel-pad{padding-inline:12px}.panel-body{padding-bottom:12px}.cal-cell{min-height:65px;padding:2px}.cal-chip{font-size:.64rem;padding:2px;min-height:15px}.cal-heading{font-size:.76rem;padding-inline:2px}.cal-count{font-size:.64rem}.fields-2{grid-template-columns:1fr}.filter-row .btn{flex:0 0 auto}.tab{padding-inline:8px}.task{gap:8px}.hero p{font-size:.87rem}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
+
+.hero{border-left:4px solid #78a980}
+.mobile-import{display:none}
+.loading-preview{display:grid;gap:9px;padding:8px 0;color:var(--muted)}
+.skeleton{display:block;height:13px;background:#e1ebe2;border-radius:6px;width:100%;animation:breathe 1.2s ease-in-out infinite alternate}
+.skeleton.short{width:64%}
+@keyframes breathe{to{opacity:.48}}
+@media(max-width:850px){.mobile-import{display:inline-flex}}
+
+.spec{max-width:1120px;margin:auto;padding:32px 24px 56px}
+.spec .topbar{margin-bottom:25px}
+.spec .split-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.spec section+section{margin-top:20px}
+.spec p + p{margin-top:6px}
+.spec h1{margin-bottom:7px}
+.spec h2{margin-bottom:10px}
+.spec h3{margin-bottom:6px}
+.spec .sample-colors{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.spec .swatch{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+.spec .swatch i{display:block;height:36px;background:var(--sample)}
+.spec .swatch div{padding:7px 8px}
+.spec pre{background:#edf3ed;color:#2d4f3c;border-radius:8px;padding:12px;overflow:auto;font-size:.85rem;margin:10px 0}
+.spec .rows{display:grid;gap:10px}
+.spec .spec-content{display:grid;gap:16px}
+.spec .layout{align-items:stretch}
+.spec .example{min-height:106px}
+.spec code{overflow-wrap:anywhere}
+.spec .showcase{display:grid;gap:12px}
+.spec .state-screen{min-height:110px;border:1px solid var(--line);border-radius:10px;padding:12px}
+@media(max-width:790px){.spec .sample-colors{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:490px){.spec{padding:18px 12px}.spec th,.spec td{min-width:112px}}
+</style></head><body><main class="spec">
+<header class="topbar"><div><h1>个人管理 App 设计规范</h1><p class="subtext">与本地交互原型配套，供页面和组件开发沿用。</p></div>
+<a class="btn btn-primary" href="个人管理App原型.html">打开交互原型</a></header>
+<section class="panel panel-pad"><h2>颜色</h2>
+<div class="sample-colors">
+<div class="swatch"><i style="--sample:#F4F6F2"></i><div><strong>应用背景</strong><br><small>#F4F6F2</small></div></div><div class="swatch"><i style="--sample:#FFFFFF"></i><div><strong>卡片</strong><br><small>#FFFFFF</small></div></div><div class="swatch"><i style="--sample:#182820"></i><div><strong>正文</strong><br><small>#182820</small></div></div><div class="swatch"><i style="--sample:#142921"></i><div><strong>导航</strong><br><small>#142921</small></div></div><div class="swatch"><i style="--sample:#1F4A36"></i><div><strong>主要操作</strong><br><small>#1F4A36</small></div></div><div class="swatch"><i style="--sample:#DCE5DD"></i><div><strong>边界</strong><br><small>#DCE5DD</small></div></div>
+</div><div class="badges section-gap">
+<span class="pill green">计划／完成 #286146</span><span class="pill blue">截止 #315779</span>
+<span class="pill violet">验证 #605481</span><span class="pill orange">等待 #875917</span><span class="pill red">阻塞／错误 #A04736</span>
+</div><p class="subtext section-gap">状态标签同时显示文字。日历颜色对应日期类型，验收状态在条目详情显示。</p></section>
+<section class="layout layout-even">
+<div class="panel panel-pad example"><h2>字体与字号</h2>
+<p>中文优先 <strong>Microsoft YaHei UI</strong>，依次回退 Microsoft YaHei、苹方与系统无衬线。</p>
+<div class="table-wrap"><table><thead><tr><th>层级</th><th>规格</th></tr></thead><tbody>
+<tr><td>页面标题</td><td>29 px，桌面行高约 35 px</td></tr><tr><td>首页重点</td><td>25 px，突出今天的下一步</td></tr><tr><td>分区标题</td><td>19 px，行高约 25 px</td></tr><tr><td>正文／操作</td><td>16 px 基准，按钮约 14 px</td></tr><tr><td>辅助信息</td><td>13–14 px，日期与金额用等宽数字</td></tr></tbody></table></div></div>
+<div class="panel panel-pad example"><h2>布局与间距</h2>
+<ul class="plain-list"><li><b>外框</b> 桌面侧栏 222 px，主区左右留 34 px。小屏侧栏改为横向行。</li>
+<li><b>分区</b> 卡片间隔 16–18 px。常用控件间距 8 px，任务行间距 12 px。</li>
+<li><b>圆角</b> 卡片 16 px，按钮和输入框约 8–9 px，状态标签用胶囊形。</li>
+<li><b>响应式</b> 1150 px 起日历详情换行，850 px 起导航移到顶部，610 px 起主要内容改单列。</li></ul></div>
+</section>
+<section class="panel panel-pad"><h2>组件与使用约定</h2><div class="table-wrap"><table>
+<thead><tr><th>组件</th><th>外观与内容</th><th>行为</th></tr></thead><tbody>
+<tr><td>按钮</td><td><span class="btn btn-primary">保存记录</span> <span class="btn">关闭</span></td><td>主要按钮用于当前提交。表单提交可显示加载，错误留在当前表单。</td></tr>
+<tr><td>任务行</td><td>勾选框、动作、关联项目、日期、状态</td><td>勾选更新任务，点击标题打开详情。日历和项目引用同一状态。</td></tr>
+<tr><td>日历条目</td><td>绿色计划日、蓝色截止日、紫色验证日</td><td>拖动计划项调整计划日。点击条目进入详情可填写截止日。</td></tr>
+<tr><td>项目与里程碑</td><td>状态标签、通过条件、任务进度、证据</td><td>状态更新与验收分开操作。填写交付证据后可确认验收。</td></tr>
+<tr><td>快照对比</td><td>两期日期选择、同科目数值和差额</td><td>留空显示「未记录」。录入 0 显示为零。演示对比附标记。</td></tr>
+<tr><td>弹窗</td><td>标题、表单、错误提示、操作按钮</td><td>宽度最多 540 px，移动端自适应，支持 Esc 关闭和键盘焦点指示。</td></tr>
+</tbody></table></div></section>
+<section class="panel panel-pad"><h2>状态演示</h2>
+<div class="tabs" id="state-tabs" aria-label="状态示例"><button class="tab" type="button" aria-pressed="true" data-state="0">加载</button><button class="tab" type="button" aria-pressed="false" data-state="1">空白</button><button class="tab" type="button" aria-pressed="false" data-state="2">错误</button><button class="tab" type="button" aria-pressed="false" data-state="3">成功</button></div>
+<div class="state-screen section-gap" id="state-screen" aria-live="polite"></div>
+<ul class="plain-list section-gap"><li><b>加载</b> 收件箱点击「建议去向」或知识资料点击「建议分类」。显示处理中，随后给出结果。</li>
+<li><b>空白</b> 「记录 → 困惑与观察」初始无内容。显示空白原因和新建入口。</li>
+<li><b>错误</b> 直接验收里程碑时留空证据，表单显示待补项，可以在原处修正。</li>
+<li><b>成功</b> 保存便签、快照或任务后，显示结果提示，对应页面即时更新。</li></ul></section>
+<section class="panel panel-pad"><h2>开发沿用</h2>
+<p>布局复用导航、卡片、日期条目、任务行、状态标签、表单弹窗和反馈样式。可从原型文件开头的 <code>:root</code> 取色值，再按语义命名复用。</p>
+<p>原型的 AI 建议由本地规则演示。正式版本接入来源访问、异步任务和持久化后，沿用当前的等待、错误、可重试和成功反馈。</p>
+</section>
+</main><script>
+const previews=[
+'<div class="loading-preview" aria-busy="true" role="status"><span class="skeleton"></span><span class="skeleton short"></span><p>正在识别便签与可能的去向…</p></div>',
+'<div class="empty">还没有困惑与观察记录。<div class="section-gap"><a class="btn btn-small" href="个人管理App原型.html#records">前往记录</a></div></div>',
+'<div class="info notice" role="alert">确认验收前，请填写交付链接或可核对的结果。</div><label>交付证据<input type="text" placeholder="补充交付链接"></label>',
+'<div class="info" role="status">任务已加入行动清单。</div><p class="subtext">保存后可以从项目和日历看到同一条任务。</p>'];
+const target=document.querySelector("#state-screen");
+function show(i){target.innerHTML=previews[i];for(const btn of document.querySelectorAll("[data-state]"))btn.setAttribute("aria-pressed",btn.dataset.state===String(i));}
+document.querySelector("#state-tabs").addEventListener("click",e=>{const btn=e.target.closest("[data-state]");if(btn)show(Number(btn.dataset.state));});
+show(0);
+</script></body></html>

@@ -1,0 +1,48 @@
+{
+  "areas": [
+    {"id":"career","title":"职业","baseline":"示例领域，用于练习保存目标与执行记录。"},
+    {"id":"finance","title":"财务","baseline":"演示金额均为虚构。"},
+    {"id":"health","title":"健康","baseline":"示例领域，可记录习惯和历史观察。"},
+    {"id":"family","title":"家庭","baseline":"示例领域，可记录家庭计划。"}
+  ],
+  "goals": [
+    {"id":"goal-year","title":"完成一次公益活动筹备","area":"career","period":"年","cycleKey":"2026","level":"长期","status":"进行中","criteria":"有活动计划、分工和验收结果。"},
+    {"id":"goal-month","title":"完成活动方案评审","area":"career","period":"月","cycleKey":"2026-12","level":"短期","status":"进行中","parent":"goal-year","criteria":"确认场地、人员和公布时间。"}
+  ],
+  "projects": [
+    {"id":"job","title":"社区读书会","description":"协调一场公开的社区活动。","status":"进行中","attachments":[],"thoughts":[{"id":"thought-1","date":"2026-11-30","text":"先确认场地档期，再公布活动。"}]}
+  ],
+  "milestones": [
+    {"id":"milestone-1","project":"job","title":"完成活动初稿","criteria":"准备议程和分工清单。","due":"2026-12-05","status":"待推进"}
+  ],
+  "tasks": [
+    {"id":"task-1","title":"整理活动议程","plan":"2026-11-30","due":"2026-12-05","project":"job","status":"未完成"},
+    {"id":"task-2","title":"检查阅读清单","plan":"2026-11-30","project":"","status":"已完成","completed":"2026-11-30T04:00:00.000Z"}
+  ],
+  "snapshots": [
+    {"id":"f-baseline","area":"finance","date":"2026-11-25","demo":true,"values":{"fund":1000,"bank":2000,"expenses":null}},
+    {"id":"f-sample","area":"finance","date":"2026-11-30","demo":true,"values":{"fund":1200,"bank":2100,"expenses":100}}
+  ],
+  "inbox": [
+    {"id":"note-1","text":"准备下一次读书会的分享主题。","date":"2026-11-30"}
+  ],
+  "articles": [
+    {"id":"wiki-1","title":"读书会组织笔记","content":"# 活动流程\n\n- 确认参与人数\n- 收集分享主题","category":"category-1","attachments":[]}
+  ],
+  "sources": [
+    {"id":"source-1","title":"演示信息源","url":"https://example.org","feed":"","category":"category-1","cadence":"每周","active":false,"demo":true}
+  ],
+  "records": [
+    {"id":"record-1","type":"会议","title":"读书会议程讨论","date":"2026-11-30","content":"待办事项：确定分享人。","action":"确定分享人","project":"job"}
+  ],
+  "reviews": [],
+  "habits": [
+    {"id":"habit-1","title":"阅读 20 分钟","cycle":"每日","start":"2026-11-30","end":"","weekdays":[],"done":[]}
+  ],
+  "categories": [
+    {"id":"category-1","title":"活动组织"}
+  ],
+  "discoveries": [
+    {"id":"discovery-1","source":"source-1","title":"演示发现条目","url":"https://example.org","date":"2026-11-30"}
+  ]
+}
